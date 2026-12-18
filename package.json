@@ -1,0 +1,10 @@
+{
+  "name": "board-meeting",
+  "private": true,
+  "type": "module",
+  "description": "Jeux de société classiques entre amis, en ligne, 100 % statique (GitHub Pages), liaison pair-à-pair.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8000"
+  }
+}
