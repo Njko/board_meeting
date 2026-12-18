@@ -499,7 +499,7 @@ function blocManivelle(axe) {
   const m = MANIVELLES[axe];
   return `
     <div class="manivelle-bloc">
-      <p class="compteur" aria-hidden="true"><span class="compteur-nom">${m.nom}</span><span class="tambour" data-tambour="${axe}"><span class="tambour-voisin"></span><strong></strong><span class="tambour-voisin"></span></span></p>
+      <p class="compteur" aria-hidden="true"><span class="compteur-nom">${m.nom}</span><span class="tambour"><span class="tambour-bande" data-tambour="${axe}">${Array.from({ length: TAILLE }, (_, v) => `<span>${m.lire(v)}</span>`).join("")}</span></span></p>
       <div class="manivelle" id="manivelle-${axe}" data-manivelle="${axe}" role="slider" tabindex="0" aria-label="${m.aria}" aria-valuemin="0" aria-valuemax="${TAILLE - 1}">${VOLANT}</div>
       <div class="crans">
         <button type="button" class="btn cran" id="cran-${axe}-moins" data-action="cran" data-manivelle="${axe}" data-pas="-1" aria-label="${m.moinsTexte}">${m.moins}</button>
@@ -541,10 +541,9 @@ function appliquerVisee(n, angles = {}) {
     const v = valeurManivelle(axe, n);
     const m = MANIVELLES[axe];
     const tambour = poste.querySelector(`[data-tambour="${axe}"]`);
-    const [avant, courant, apres] = tambour.children;
-    avant.textContent = v > 0 ? m.lire(v - 1) : "";
-    courant.textContent = m.lire(v);
-    apres.textContent = v < TAILLE - 1 ? m.lire(v + 1) : "";
+    // Le tambour défile jusqu'à la valeur (transition CSS) : la courante grossit au centre.
+    tambour.style.setProperty("--v", v);
+    [...tambour.children].forEach((e, i) => e.classList.toggle("courant", i === v));
     const volant = poste.querySelector(`[data-manivelle="${axe}"][role="slider"]`);
     volant.setAttribute("aria-valuenow", v);
     volant.setAttribute("aria-valuetext", m.decrire(v));

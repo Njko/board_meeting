@@ -65,7 +65,7 @@ Plateau du touché-coulé (`.mer`) : `--plateau` `#0f2d50`, `--mer` `#1a4673`, `
 | `.bouton-son` | Barre du haut, à gauche de « Règles » : haut-parleur rond en relief ; enfoncé et barré de vermillon quand le son est coupé |
 | `.poste` | Poste de tir : affût en bois sous la grille « Mes tirs » |
 | `.manivelle`, `.volant` | Volant de pointage (jante acier, poignée or) dans un puits ; tourne de 30° par cran (`--angle`) |
-| `.tambour` | Compteur crème : valeur visée en grand, voisines de part et d'autre |
+| `.tambour`, `.tambour-bande` | Compteur crème : une bande de valeurs qui défile (0,22 s, léger rebond) ; la valeur visée grossit au centre, ses voisines restent visibles en petit |
 | `.cran` | Boutons ◀ ▶ / ▲ ▼ d'un cran |
 | `.feu-socle`, `.feu`, `.feu-arme` | Bouton de feu sur un socle à bandes jaunes et noires : gris au repos, dôme vermillon qui luit quand il est armé |
 | `.case.visee`, `.axe` | Réticule or sur la case visée ; sa ligne et sa colonne éclaircies, en-têtes en or |

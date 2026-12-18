@@ -617,21 +617,49 @@ th, td { border-bottom: 1px solid var(--bord); padding: 0.6rem 0.5rem; text-alig
 
 .compteur { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
 .compteur-nom { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+/* Tambour : une bande de toutes les valeurs qui défile derrière une fenêtre de trois cases ;
+   la valeur courante, au centre, grossit et fonce (--v : rang de la valeur, js/app.js). */
 .tambour {
-  display: grid;
-  grid-template-columns: 1.4rem 2.6rem 1.4rem;
-  align-items: center;
-  justify-items: center;
+  --l: 1.9rem; /* largeur d'une valeur sur la bande */
+  position: relative;
+  display: block;
+  width: calc(3 * var(--l));
   height: 2.6rem;
-  padding: 0 0.2rem;
+  overflow: hidden;
   border-radius: var(--rayon-s);
   background: linear-gradient(180deg, #d9d1c3, #f4efe6 30%, #f4efe6 70%, #d9d1c3);
   box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.25);
   color: var(--texte);
   font-variant-numeric: tabular-nums;
 }
-.tambour strong { font-family: var(--police-titre); font-size: 1.6rem; font-weight: 900; line-height: 1; }
-.tambour-voisin { font-size: 0.85rem; font-weight: 700; color: var(--tres-doux); }
+.tambour::after { /* les bords de la fenêtre s'assombrissent, comme un cylindre */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(120 100 70 / 0.28), transparent 28%, transparent 72%, rgb(120 100 70 / 0.28));
+  pointer-events: none;
+}
+.tambour-bande {
+  --v: 0;
+  display: flex;
+  height: 100%;
+  transform: translateX(calc((1 - var(--v)) * var(--l)));
+  transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.4, 1.15);
+}
+.tambour-bande span {
+  flex: 0 0 var(--l);
+  display: grid;
+  place-items: center;
+  font-family: var(--police-titre);
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--tres-doux);
+  transform: scale(0.55);
+  transition: transform 0.22s ease-out, color 0.22s ease-out;
+}
+.tambour-bande span.courant { color: var(--texte); transform: scale(1); }
 
 .manivelle {
   --angle: 0deg;
@@ -708,7 +736,7 @@ th, td { border-bottom: 1px solid var(--bord); padding: 0.6rem 0.5rem; text-alig
   .feu-socle { padding: 0.55rem; }
   .btn.cran { min-width: 2.75rem; }
   .crans { gap: 0.25rem; }
-  .tambour { grid-template-columns: 1.1rem 2.2rem 1.1rem; }
+  .tambour { --l: 1.6rem; }
 }
 
 @media (min-width: 62rem) {
