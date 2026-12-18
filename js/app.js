@@ -3,6 +3,7 @@
 import { nouveauCode, lireCode, nettoyerPrenom, nouveauJeton } from "./partie.js";
 import { FLOTTE, NAVIRES, TAILLE, LETTRES, nomCase, casesNavire, obstacle, lireFlotte, flotteAleatoire, engagement, nouveauSel, verifierFlotte, libelle, lireRegles } from "./bataille.js";
 import { nouvellePartie, accueillir, engager, aQui, tirer, repondre, repondreAvecFlotte, devoiler, revanche, etatPublic, lireEtat, messagesInvite, adversaire, tirsDe, phaseDe } from "./table.js";
+import { PAS, ZONE_MORTE, ecartAngle, angleDepuisCentre, tourner, borner, colonne, ligne, caseDe } from "./manivelle.js";
 import { liaisonHote, liaisonInvite, rejoindreTrystero } from "./liaison.js";
 
 const app = document.getElementById("app");
@@ -65,13 +66,13 @@ function pastilleLiaison(l, relie, nomAdv) {
 }
 
 // --- Mon camp : flotte secrète, brouillon de placement (organisateur comme invité) ---------------
-// Clé « camp:<rôle>:<code> » (deux onglets d'un même navigateur peuvent jouer l'un contre l'autre) : { manche, brouillon, choisi, sens, flotte, sel, empreinte, empreinteAdv, verifAdv, tir }.
+// Clé « camp:<rôle>:<code> » (deux onglets d'un même navigateur peuvent jouer l'un contre l'autre) : { manche, brouillon, choisi, sens, flotte, sel, empreinte, empreinteAdv, verifAdv, tir, visee }.
 
 const camps = new Map();
 function chargerCamp(role, code, manche) {
   const cle = `${role}:${code}`;
   let camp = camps.get(cle) ?? store.get(`camp:${cle}`);
-  if (!camp || camp.manche !== manche) camp = { manche, brouillon: [], choisi: FLOTTE[0].id, sens: "h", flotte: null, sel: null, empreinte: null, empreinteAdv: null, verifAdv: null, tir: null };
+  if (!camp || camp.manche !== manche) camp = { manche, brouillon: [], choisi: FLOTTE[0].id, sens: "h", flotte: null, sel: null, empreinte: null, empreinteAdv: null, verifAdv: null, tir: null, visee: null };
   camps.set(cle, camp);
   return camp;
 }
@@ -351,7 +352,7 @@ function vueTable({ role, code, etat, relie, l }) {
   } else {
     const aMoi = tour === role && !tirLocal;
     titre = aMoi ? "À vous de tirer !" : "Bataille";
-    const qui = aMoi ? "À vous de tirer : choisissez une case." : tirLocal || (attente && attente.par === role) ? "Tir envoyé…" : attente ? `${esc(nomAdv)} a tiré, réponse en cours…` : `${esc(nomAdv)} vise…`;
+    const qui = aMoi ? "À vous de tirer : pointez le canon avec les manivelles, puis feu !" : tirLocal || (attente && attente.par === role) ? "Tir envoyé…" : attente ? `${esc(nomAdv)} a tiré, réponse en cours…` : `${esc(nomAdv)} vise…`;
     bandeau = `
       <p class="tour ${aMoi ? "tour-moi" : ""}" data-annonce="tour">${qui}</p>
       <p class="dernier-tir" data-annonce="dernier-tir">${texteDernier}</p>`;
@@ -364,7 +365,8 @@ function vueTable({ role, code, etat, relie, l }) {
     ${bandeau}
     <div class="grilles mer">
       <section>
-        ${grilleTirs(mesTirs, peutTirer, `Mes tirs sur ${nomAdv}`, tirLocal, flotteAdv, dernier?.par === role ? dernier.case : null)}
+        ${grilleTirs(mesTirs, etat.phase === "combat", `Mes tirs sur ${nomAdv}`, tirLocal, flotteAdv, dernier?.par === role ? dernier.case : null)}
+        ${etat.phase === "combat" ? posteTir(camp, peutTirer) : ""}
         ${listeNavires(coulesAdv, `Navires de ${nomAdv}`)}
       </section>
       <section>
@@ -420,12 +422,12 @@ function grille(nom, titre, cellule, defaut = 0) {
         `<td><button type="button" class="case ${classe}" data-grille="${nom}" data-n="${n}" ${action ? `data-action="${action}"` : ""} aria-disabled="${!jouable}" tabindex="${n === curseur ? 0 : -1}" aria-label="${nomCase(n)}${etat ? ` : ${etat}` : ""}">${texte}</button></td>`
       );
     }
-    lignes.push(`<tr><th scope="row">${l + 1}</th>${cases.join("")}</tr>`);
+    lignes.push(`<tr><th scope="row" data-lig="${l}">${l + 1}</th>${cases.join("")}</tr>`);
   }
   return `
-    <table class="grille">
+    <table class="grille" data-nom="${nom}">
       <caption>${esc(titre)}</caption>
-      <thead><tr><td></td>${[...LETTRES].map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead>
+      <thead><tr><td></td>${[...LETTRES].map((x, c) => `<th scope="col" data-col="${c}">${x}</th>`).join("")}</tr></thead>
       <tbody>${lignes.join("")}</tbody>
     </table>`;
 }
@@ -448,7 +450,7 @@ function grilleFlotte(flotte, recus, titre, dernier = null) {
   });
 }
 
-function grilleTirs(tirs, peutTirer, titre, tirLocal, flotteRevelee, dernier = null) {
+function grilleTirs(tirs, visable, titre, tirLocal, flotteRevelee, dernier = null) {
   const coules = coulesDe(tirs);
   const parCase = new Map(tirs.map((t) => [t.case, t]));
   if (tirLocal && !parCase.has(tirLocal.case)) parCase.set(tirLocal.case, { case: tirLocal.case, resultat: null });
@@ -461,11 +463,206 @@ function grilleTirs(tirs, peutTirer, titre, tirLocal, flotteRevelee, dernier = n
       const r = t && etatTir(t, coules);
       const classes = [t ? r ?? "attente" : "", revele.has(n) ? "revele" : "", n === dernier ? "dernier" : ""];
       const etat = t ? (r ? libelle(r) : "tir en cours") : revele.has(n) ? "navire non trouvé" : "";
-      return { classe: classes.join(" "), texte: t ? (t.resultat === "eau" ? "•" : t.resultat ? "✕" : "…") : "", etat, jouable: peutTirer && !t, action: "tirer" };
+      return { classe: classes.join(" "), texte: t ? (t.resultat === "eau" ? "•" : t.resultat ? "✕" : "…") : "", etat, jouable: visable && !t, action: "viser" };
     },
     curseurs.has("tirs") ? undefined : 44
   );
 }
+
+// --- Poste de tir : deux manivelles et un bouton de feu ------------------------------------------
+// Sur un petit écran, toucher la bonne case du doigt est difficile : on pointe donc le canon en
+// tournant deux volants (colonne, ligne), et on tire avec un gros bouton rouge. Toucher une case de
+// la grille ne fait que viser. On peut pointer pendant le tour de l'adversaire. La visée est gardée
+// dans le camp (camp.visee) ; tout changement passe par appliquerVisee, qui met la page à jour sur
+// place (un rendu complet casserait la rotation au doigt).
+
+const VISEE_DEPART = 44; // E5, au milieu du plateau
+const MANIVELLES = {
+  col: { nom: "Colonne", aria: "Manivelle des colonnes", moins: "◀", plus: "▶", moinsTexte: "Colonne précédente", plusTexte: "Colonne suivante", lire: (v) => LETTRES[v], decrire: (v) => `colonne ${LETTRES[v]}` },
+  lig: { nom: "Ligne", aria: "Manivelle des lignes", moins: "▲", plus: "▼", moinsTexte: "Ligne précédente", plusTexte: "Ligne suivante", lire: (v) => String(v + 1), decrire: (v) => `ligne ${v + 1}` },
+};
+const valeurManivelle = (axe, n) => (axe === "col" ? colonne(n, TAILLE) : ligne(n, TAILLE));
+const avecValeur = (axe, n, v) => (axe === "col" ? caseDe(v, ligne(n, TAILLE), TAILLE) : caseDe(colonne(n, TAILLE), v, TAILLE));
+
+// Volant de pointage : jante, quatre rayons, moyeu, et la poignée qu'on tourne.
+const VOLANT = `
+  <svg class="volant" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <circle class="volant-jante" cx="50" cy="50" r="40"/>
+    <g class="volant-rayons"><line x1="50" y1="12" x2="50" y2="88"/><line x1="12" y1="50" x2="88" y2="50"/></g>
+    <circle class="volant-moyeu" cx="50" cy="50" r="11"/>
+    <circle class="volant-axe" cx="50" cy="50" r="4"/>
+    <circle class="volant-poignee" cx="50" cy="11" r="9"/>
+  </svg>`;
+
+function blocManivelle(axe) {
+  const m = MANIVELLES[axe];
+  return `
+    <div class="manivelle-bloc">
+      <p class="compteur" aria-hidden="true"><span class="compteur-nom">${m.nom}</span><span class="tambour" data-tambour="${axe}"><span class="tambour-voisin"></span><strong></strong><span class="tambour-voisin"></span></span></p>
+      <div class="manivelle" id="manivelle-${axe}" data-manivelle="${axe}" role="slider" tabindex="0" aria-label="${m.aria}" aria-valuemin="0" aria-valuemax="${TAILLE - 1}">${VOLANT}</div>
+      <div class="crans">
+        <button type="button" class="btn cran" id="cran-${axe}-moins" data-action="cran" data-manivelle="${axe}" data-pas="-1" aria-label="${m.moinsTexte}">${m.moins}</button>
+        <button type="button" class="btn cran" id="cran-${axe}-plus" data-action="cran" data-manivelle="${axe}" data-pas="1" aria-label="${m.plusTexte}">${m.plus}</button>
+      </div>
+    </div>`;
+}
+
+function posteTir(camp, peutTirer) {
+  return `
+    <div class="poste" data-peut="${peutTirer ? 1 : 0}" data-visee="${camp.visee ?? VISEE_DEPART}" role="group" aria-label="Poste de tir">
+      ${blocManivelle("col")}
+      <div class="feu-bloc">
+        <span class="feu-socle"><button type="button" class="feu" id="feu" data-action="feu"><span class="feu-texte">Feu</span></button></span>
+        <p class="feu-cible" aria-hidden="true"></p>
+      </div>
+      ${blocManivelle("lig")}
+    </div>`;
+}
+
+// Met la visée n sur la page : réticule et axes sur la grille, compteurs, volants, bouton de feu.
+// angles : angle libre d'un volant pendant qu'on le tourne au doigt.
+function appliquerVisee(n, angles = {}) {
+  const poste = app.querySelector(".poste");
+  if (!poste) return;
+  poste.dataset.visee = n;
+  const col = colonne(n, TAILLE);
+  const lig = ligne(n, TAILLE);
+  const plateau = app.querySelector('.grille[data-nom="tirs"]');
+  const caseVisee = plateau?.querySelector(`.case[data-n="${n}"]`);
+  plateau?.querySelectorAll(".visee, .axe").forEach((e) => e.classList.remove("visee", "axe"));
+  plateau?.querySelectorAll(`[data-col="${col}"], [data-lig="${lig}"]`).forEach((e) => e.classList.add("axe"));
+  plateau?.querySelectorAll(".case[data-n]").forEach((e) => {
+    const m = Number(e.dataset.n);
+    if (m !== n && (colonne(m, TAILLE) === col || ligne(m, TAILLE) === lig)) e.classList.add("axe");
+  });
+  caseVisee?.classList.add("visee");
+  for (const axe of ["col", "lig"]) {
+    const v = valeurManivelle(axe, n);
+    const m = MANIVELLES[axe];
+    const tambour = poste.querySelector(`[data-tambour="${axe}"]`);
+    const [avant, courant, apres] = tambour.children;
+    avant.textContent = v > 0 ? m.lire(v - 1) : "";
+    courant.textContent = m.lire(v);
+    apres.textContent = v < TAILLE - 1 ? m.lire(v + 1) : "";
+    const volant = poste.querySelector(`[data-manivelle="${axe}"][role="slider"]`);
+    volant.setAttribute("aria-valuenow", v);
+    volant.setAttribute("aria-valuetext", m.decrire(v));
+    volant.style.setProperty("--angle", `${angles[axe] ?? v * PAS}deg`);
+    poste.querySelector(`#cran-${axe}-moins`).disabled = v === 0;
+    poste.querySelector(`#cran-${axe}-plus`).disabled = v === TAILLE - 1;
+  }
+  const libre = caseVisee?.getAttribute("aria-disabled") === "false";
+  const monTour = poste.dataset.peut === "1";
+  const feu = poste.querySelector("#feu");
+  feu.dataset.n = n;
+  feu.setAttribute("aria-disabled", String(!(monTour && libre)));
+  feu.classList.toggle("feu-arme", monTour && libre);
+  feu.setAttribute("aria-label", monTour ? (libre ? `Feu sur ${nomCase(n)}` : `${nomCase(n)} : déjà visée, changez de case`) : `Feu sur ${nomCase(n)} : attendez votre tour`);
+  poste.querySelector(".feu-cible").textContent = monTour && !libre ? `${nomCase(n)} déjà visée` : nomCase(n);
+}
+
+const vibrer = (motif) => navigator.vibrate?.(motif);
+
+function changerVisee(code, ctx, n, { annonce = true } = {}) {
+  const camp = chargerCamp(ctx.role, code, ctx.manche);
+  const avant = camp.visee ?? VISEE_DEPART;
+  camp.visee = n;
+  sauverCamp(ctx.role, code, camp);
+  appliquerVisee(n);
+  if (n !== avant) vibrer(8);
+  if (annonce) annoncer(`Visée ${nomCase(n)}.`);
+}
+
+function actionVisee(action, bouton, code, ctx) {
+  const actuelle = Number(app.querySelector(".poste")?.dataset.visee ?? VISEE_DEPART);
+  if (action === "viser") {
+    if (bouton.getAttribute("aria-disabled") === "true") return;
+    changerVisee(code, ctx, Number(bouton.dataset.n));
+  } else if (action === "cran") {
+    const axe = bouton.dataset.manivelle;
+    const v = borner(valeurManivelle(axe, actuelle) + Number(bouton.dataset.pas), 0, TAILLE - 1);
+    changerVisee(code, ctx, avecValeur(axe, actuelle, v));
+  } else if (action === "feu") {
+    if (bouton.getAttribute("aria-disabled") === "true") {
+      const peut = app.querySelector(".poste")?.dataset.peut === "1";
+      annoncer(peut ? `${nomCase(actuelle)} est déjà visée : tournez les manivelles vers une autre case.` : "Attendez votre tour pour tirer.");
+      return;
+    }
+    vibrer([30, 40, 60]);
+    actionTir(bouton, code, ctx);
+  }
+}
+
+// Rotation au doigt (ou à la souris) : l'angle du pointeur autour de l'axe du volant, cumulé.
+// Pendant la rotation, les rendus complets sont différés (ils remplaceraient le volant sous le doigt).
+let rotation = null; // { axe, code, ctx, depart, cumul, precedent, cx, cy, n, id }
+let rendreDiffere = false;
+
+app.addEventListener("pointerdown", (e) => {
+  const volant = e.target.closest?.('.manivelle[role="slider"]');
+  if (!volant || rotation || (e.pointerType === "mouse" && e.button !== 0)) return;
+  const code = lireCode(location.hash.split("/")[2]);
+  const ctx = code && contexteJeu(code);
+  if (!ctx) return;
+  e.preventDefault();
+  volant.focus({ preventScroll: true });
+  volant.setPointerCapture(e.pointerId);
+  const r = volant.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const n = Number(app.querySelector(".poste").dataset.visee);
+  const axe = volant.dataset.manivelle;
+  const loin = Math.hypot(e.clientX - cx, e.clientY - cy) > ZONE_MORTE;
+  rotation = { axe, code, ctx, n, id: e.pointerId, cx, cy, depart: valeurManivelle(axe, n), cumul: 0, precedent: loin ? angleDepuisCentre(cx, cy, e.clientX, e.clientY) : null };
+  volant.classList.add("tourne");
+});
+
+app.addEventListener("pointermove", (e) => {
+  if (!rotation || e.pointerId !== rotation.id) return;
+  const { cx, cy, axe } = rotation;
+  if (Math.hypot(e.clientX - cx, e.clientY - cy) <= ZONE_MORTE) {
+    rotation.precedent = null;
+    return;
+  }
+  const a = angleDepuisCentre(cx, cy, e.clientX, e.clientY);
+  if (rotation.precedent !== null) rotation.cumul += ecartAngle(rotation.precedent, a);
+  rotation.precedent = a;
+  const { valeur, angle } = tourner(rotation.depart, rotation.cumul, TAILLE - 1);
+  const n = avecValeur(axe, rotation.n, valeur);
+  const avant = Number(app.querySelector(".poste")?.dataset.visee);
+  if (n !== avant) vibrer(8);
+  appliquerVisee(n, { [axe]: angle });
+});
+
+function finRotation(e) {
+  if (!rotation || e.pointerId !== rotation.id) return;
+  const { code, ctx, axe } = rotation;
+  app.querySelector(`#manivelle-${axe}`)?.classList.remove("tourne");
+  rotation = null;
+  const n = Number(app.querySelector(".poste")?.dataset.visee ?? VISEE_DEPART);
+  changerVisee(code, ctx, n, { annonce: n !== (chargerCamp(ctx.role, code, ctx.manche).visee ?? VISEE_DEPART) });
+  if (rendreDiffere) {
+    rendreDiffere = false;
+    rendre();
+  }
+}
+app.addEventListener("pointerup", finRotation);
+app.addEventListener("pointercancel", finRotation);
+
+// Manivelles au clavier : flèches d'un cran, Page précédente / suivante de trois, Début / Fin aux butées.
+app.addEventListener("keydown", (e) => {
+  const volant = e.target.closest?.('.manivelle[role="slider"]');
+  if (!volant) return;
+  const n = Number(app.querySelector(".poste")?.dataset.visee ?? VISEE_DEPART);
+  const axe = volant.dataset.manivelle;
+  const v = valeurManivelle(axe, n);
+  const cible = { ArrowRight: v + 1, ArrowUp: v + 1, ArrowLeft: v - 1, ArrowDown: v - 1, PageUp: v + 3, PageDown: v - 3, Home: 0, End: TAILLE - 1 }[e.key];
+  if (cible === undefined) return;
+  e.preventDefault();
+  const code = lireCode(location.hash.split("/")[2]);
+  const ctx = code && contexteJeu(code);
+  if (ctx) changerVisee(code, ctx, avecValeur(axe, n, borner(cible, 0, TAILLE - 1)), { annonce: false });
+});
 
 // --- Placement de la flotte ----------------------------------------------------------------------
 
@@ -876,6 +1073,10 @@ function titrePage(route) {
 let derniereRoute = null;
 
 function rendre() {
+  if (rotation) {
+    rendreDiffere = true;
+    return;
+  }
   const [, route = "", param = ""] = location.hash.split("/");
   const code = lireCode(param);
   const vues = {
@@ -902,6 +1103,8 @@ function rendre() {
   }
   if (memeEcran) restaurerSaisies(saisies);
   document.title = titrePage(route);
+  const poste = app.querySelector(".poste");
+  if (poste) appliquerVisee(Number(poste.dataset.visee));
   dessinerQr();
   brancherFormulaires();
   ajusterCollants();
@@ -922,6 +1125,7 @@ app.addEventListener("click", (e) => {
   const ctx = contexteJeu(code);
   if (!ctx) return;
   if (action === "tirer") return actionTir(bouton, code, ctx);
+  if (["viser", "cran", "feu"].includes(action)) return actionVisee(action, bouton, code, ctx);
   if (action === "revanche" && ctx.role === "hote") {
     if (revanche(ctx.partie)) {
       apresChangementHote(ctx.partie);
