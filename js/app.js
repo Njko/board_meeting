@@ -430,7 +430,7 @@ function grille(nom, titre, cellule, defaut = 0) {
   }
   return `
     <table class="grille" data-nom="${nom}">
-      <caption>${esc(titre)}</caption>
+      <caption${nom === "tirs" ? ' class="sr-only"' : ""}>${esc(titre)}</caption>
       <thead><tr><td></td>${[...LETTRES].map((x, c) => `<th scope="col" data-col="${c}">${x}</th>`).join("")}</tr></thead>
       <tbody>${lignes.join("")}</tbody>
     </table>`;

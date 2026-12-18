@@ -56,7 +56,7 @@ Plateau du touché-coulé (`.mer`) : `--plateau` `#0f2d50`, `--mer` `#1a4673`, `
 | Classe | Rôle |
 | --- | --- |
 | `.mer`, `.grilles` | Conteneur des plateaux ; au-delà de 62rem (`main.large`), deux plateaux côte à côte |
-| `.grille` | Plateau bleu nuit en relief, 10 × 10, en-têtes A–J et 1–10 en clair |
+| `.grille` | Plateau bleu nuit en relief, 10 × 10, en-têtes A–J et 1–10 en clair ; la légende « Mes tirs sur … » du plateau de tir est masquée à l’écran (lue aux lecteurs d’écran) |
 | `.case` | Case creusée ; `navire` (pièce acier en relief), `choisi` (or), `eau` (•), `touche` (pion orange ✕), `coule` (pion rouge ✕), `attente` (or qui pulse), `revele` (anneau clair), `dernier` (contour or) ; jouable : `aria-disabled="false"`, contour clair, or au survol |
 | `.navires` | Navires à placer (touches à bascule, enfoncées quand choisies) ou état des flottes (barré : coulé) |
 | `.outils` | Sens, hasard, effacer |
