@@ -559,7 +559,7 @@ function appliquerVisee(n, angles = {}) {
   feu.setAttribute("aria-disabled", String(!(monTour && libre)));
   feu.classList.toggle("feu-arme", monTour && libre);
   feu.setAttribute("aria-label", monTour ? (libre ? `Feu sur ${nomCase(n)}` : `${nomCase(n)} : déjà visée, changez de case`) : `Feu sur ${nomCase(n)} : attendez votre tour`);
-  poste.querySelector(".feu-cible").textContent = monTour && !libre ? `${nomCase(n)} déjà visée` : nomCase(n);
+  poste.querySelector(".feu-cible").textContent = monTour && !libre ? "Déjà visée" : "";
 }
 
 const vibrer = (motif) => navigator.vibrate?.(motif);
