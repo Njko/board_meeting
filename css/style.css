@@ -533,8 +533,17 @@ th, td { border-bottom: 1px solid var(--bord); padding: 0.6rem 0.5rem; text-alig
 .legende li { display: inline-flex; align-items: center; gap: 0.35rem; }
 .legende .case { width: 1.2rem; min-height: 1.2rem; font-size: 0.65rem; }
 
-/* Hauteur réservée pour deux lignes : le plateau ne bouge pas quand le texte change. */
-.dernier-tir { display: flex; align-items: center; min-height: 2.8em; margin: 0.25rem 0 0; color: var(--doux); font-weight: 700; line-height: 1.4; }
+/* Historique des tirs (replié en bas de l'écran) : le plus récent en haut. */
+.historique { margin-top: 1rem; }
+.coups { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow-y: auto; }
+.coups li { display: grid; grid-template-columns: 2rem 1fr 2.6rem auto; align-items: center; gap: 0.5rem; padding: 0.4rem 0.2rem; border-top: 1px solid var(--bord); font-size: 0.92rem; }
+.coups li:first-child { border-top: 0; }
+.coup-n { color: var(--tres-doux); font-size: 0.8rem; font-variant-numeric: tabular-nums; text-align: right; }
+.coup-moi .coup-qui { font-weight: 800; }
+.coup-case { font-family: var(--police-titre); font-variant-numeric: tabular-nums; }
+.coup-res { justify-self: end; padding: 0.1rem 0.6rem; border-radius: var(--pilule); font-weight: 700; font-size: 0.82rem; background: var(--creux); color: var(--doux); }
+.coup-touche { background: #f3a35e; color: #2a1404; }
+.coup-coule { background: #ef7466; color: #2a0008; }
 
 /* Navires : à placer (touches à bascule qui restent enfoncées) ou état des flottes */
 .navires { list-style: none; padding: 0; margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.55rem; }

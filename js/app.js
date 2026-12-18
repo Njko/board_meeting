@@ -359,7 +359,7 @@ function vueTable({ role, code, etat, relie, l }) {
     const qui = aMoi ? "À vous de tirer : pointez le canon avec les manivelles, puis feu !" : tirLocal || (attente && attente.par === role) ? "Tir envoyé…" : attente ? `${esc(nomAdv)} a tiré, réponse en cours…` : `${esc(nomAdv)} vise…`;
     bandeau = `
       <p class="sr-only" data-annonce="tour">${qui}</p>
-      <p class="dernier-tir" data-annonce="dernier-tir">${texteDernier || `Premier tir : ${tour === role ? "vous" : esc(nomAdv)}.`}</p>`;
+      <p class="sr-only" data-annonce="dernier-tir">${texteDernier}</p>`;
   }
 
   const coulesAdv = new Set(mesTirs.filter((t) => t.resultat === "coule").map((t) => t.navire));
@@ -380,7 +380,24 @@ function vueTable({ role, code, etat, relie, l }) {
     </div>
     ${legende()}
     ${etat.phase !== "fin" ? score : ""}
+    ${historique(etat, role)}
     ${etat.phase === "fin" ? "" : blocRegles(etat.regles)}`;
+}
+
+// Historique des tirs, replié par défaut : le plus récent en haut. Le dernier tir n'est plus écrit
+// sur l'écran de jeu (la grille le montre) ; on vient le relire ici.
+function historique(etat, role) {
+  const tirs = etat.tirs.map((t, i) => ({ ...t, i })).reverse();
+  const ligne = (t) => {
+    const qui = t.par === role ? "Vous" : esc(etat.joueurs[t.par]?.prenom ?? "?");
+    const res = t.resultat ? `${libelle(t.resultat)}${t.resultat === "coule" ? ` (${esc(NAVIRES.get(t.navire)?.nom.toLowerCase() ?? "")})` : ""}` : "réponse en cours…";
+    return `<li class="${t.par === role ? "coup-moi" : "coup-adv"}"><span class="coup-n">${t.i + 1}</span><span class="coup-qui">${qui}</span><strong class="coup-case">${nomCase(t.case)}</strong><span class="coup-res coup-${t.resultat ?? "attente"}">${res}</span></li>`;
+  };
+  return `
+    <details class="carte historique">
+      <summary><span>Historique des tirs <span class="doux">(${etat.tirs.length})</span></span></summary>
+      ${tirs.length ? `<ol class="coups" reversed>${tirs.map(ligne).join("")}</ol>` : `<p class="doux">Aucun tir pour l'instant.</p>`}
+    </details>`;
 }
 
 function blocVerif(v, nomAdv, etat, role) {
