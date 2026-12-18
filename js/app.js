@@ -4,6 +4,7 @@ import { nouveauCode, lireCode, nettoyerPrenom, nouveauJeton } from "./partie.js
 import { FLOTTE, NAVIRES, TAILLE, LETTRES, nomCase, casesNavire, obstacle, lireFlotte, flotteAleatoire, engagement, nouveauSel, verifierFlotte, libelle, lireRegles } from "./bataille.js";
 import { nouvellePartie, accueillir, engager, aQui, tirer, repondre, repondreAvecFlotte, devoiler, revanche, etatPublic, lireEtat, messagesInvite, adversaire, tirsDe, phaseDe } from "./table.js";
 import { PAS, ZONE_MORTE, ecartAngle, angleDepuisCentre, tourner, borner, colonne, ligne, caseDe } from "./manivelle.js";
+import { sonCoupe, couperSon, reveillerSon, cliquet, boum } from "./son.js";
 import { liaisonHote, liaisonInvite, rejoindreTrystero } from "./liaison.js";
 
 const app = document.getElementById("app");
@@ -569,7 +570,10 @@ function changerVisee(code, ctx, n, { annonce = true } = {}) {
   camp.visee = n;
   sauverCamp(ctx.role, code, camp);
   appliquerVisee(n);
-  if (n !== avant) vibrer(8);
+  if (n !== avant) {
+    vibrer(8);
+    cliquet();
+  }
   if (annonce) annoncer(`Visée ${nomCase(n)}.`);
 }
 
@@ -589,6 +593,7 @@ function actionVisee(action, bouton, code, ctx) {
       return;
     }
     vibrer([30, 40, 60]);
+    boum();
     actionTir(bouton, code, ctx);
   }
 }
@@ -605,6 +610,7 @@ app.addEventListener("pointerdown", (e) => {
   const ctx = code && contexteJeu(code);
   if (!ctx) return;
   e.preventDefault();
+  reveillerSon();
   volant.focus({ preventScroll: true });
   volant.setPointerCapture(e.pointerId);
   const r = volant.getBoundingClientRect();
@@ -630,7 +636,10 @@ app.addEventListener("pointermove", (e) => {
   const { valeur, angle } = tourner(rotation.depart, rotation.cumul, TAILLE - 1);
   const n = avecValeur(axe, rotation.n, valeur);
   const avant = Number(app.querySelector(".poste")?.dataset.visee);
-  if (n !== avant) vibrer(8);
+  if (n !== avant) {
+    vibrer(8);
+    cliquet();
+  }
   appliquerVisee(n, { [axe]: angle });
 });
 
@@ -1136,6 +1145,23 @@ app.addEventListener("click", (e) => {
   }
   if (["choisir", "sens", "hasard", "effacer", "placer", "valider"].includes(action)) return actionPlacement(action, bouton, code, ctx);
 });
+
+// --- Son : bouton de la barre du haut, à gauche de « Règles » -------------------------------------
+
+const boutonSon = document.getElementById("son");
+function afficherSon() {
+  const coupe = sonCoupe();
+  boutonSon.classList.toggle("coupe", coupe);
+  boutonSon.setAttribute("aria-label", coupe ? "Remettre le son" : "Couper le son");
+  boutonSon.title = coupe ? "Remettre le son" : "Couper le son";
+}
+boutonSon.addEventListener("click", () => {
+  couperSon(!sonCoupe());
+  afficherSon();
+  annoncer(sonCoupe() ? "Son coupé." : "Son remis.");
+  if (!sonCoupe()) cliquet();
+});
+afficherSon();
 
 // --- Nouvelle version du site --------------------------------------------------------------------
 

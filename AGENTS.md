@@ -22,6 +22,7 @@ npm start   # serveur local : http://localhost:8000
 | `js/bataille.js` | Règles du touché-coulé : grille, flotte, placement, tirs, empreinte et vérification de fin de manche (module pur) |
 | `js/table.js` | Déroulement d'une partie à deux : accueil de l'invité, engagements, tour de jeu, tirs, réponses, fin, revanche ; état public envoyé à l'invité et sa relecture ; messages à (r)envoyer par l'invité (module pur) |
 | `js/manivelle.js` | Manivelles de visée : angle du doigt → crans, butées (module pur) |
+| `js/son.js` | Bruitages Web Audio synthétisés (cliquet, boum) et bouton son de la barre du haut (`board:son`) |
 | `js/partie.js` | Code de partie, prénoms, jetons (module pur) |
 | `js/liaison.js` | Liaison pair-à-pair organisateur ↔ invité, salle `<code>-table` : `bonjour`, `etat`, `plein`, `pret`, `tir`, `reponse`, `devoile` |
 | `js/relais.js`, `js/turn.js` | Relais Nostr et TURN Metered, repris dans la CSP |

@@ -18,7 +18,12 @@
 <body>
   <header class="barre">
     <a class="marque" href="#/"><img src="icons/logo.svg" alt="" width="28" height="28"> Board Meeting</a>
-    <a class="lien-regles" href="#/regles">Règles</a>
+    <div class="barre-droite">
+      <button type="button" class="bouton-son" id="son" aria-label="Couper le son">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="son-hp" d="M4 9h4l5-4v14l-5-4H4z"/><path class="son-ondes" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="son-croix" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>
+      </button>
+      <a class="lien-regles" href="#/regles">Règles</a>
+    </div>
   </header>
   <div class="maj" id="maj" role="status" hidden>
     <p>Nouvelle version disponible. Votre partie en cours est conservée.</p>

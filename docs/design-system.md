@@ -62,6 +62,7 @@ Plateau du touché-coulé (`.mer`) : `--plateau` `#0f2d50`, `--mer` `#1a4673`, `
 | `.outils` | Sens, hasard, effacer |
 | `.tour`, `.tour-moi`, `.dernier-tir` | À qui de tirer (vermillon si c'est à moi), dernier tir |
 | `.score` | Tableau d'affichage enfoncé |
+| `.bouton-son` | Barre du haut, à gauche de « Règles » : haut-parleur rond en relief ; enfoncé et barré de vermillon quand le son est coupé |
 | `.poste` | Poste de tir : affût en bois sous la grille « Mes tirs » |
 | `.manivelle`, `.volant` | Volant de pointage (jante acier, poignée or) dans un puits ; tourne de 30° par cran (`--angle`) |
 | `.tambour` | Compteur crème : valeur visée en grand, voisines de part et d'autre |
