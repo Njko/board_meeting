@@ -26,7 +26,7 @@ npm start   # serveur local : http://localhost:8000
 | `js/relais.js`, `js/turn.js` | Relais Nostr et TURN Metered, repris dans la CSP |
 | `vendor/` | Trystero (WebRTC) et qrcode-generator, copiés localement |
 | `sw.js` | Service worker : réseau d'abord, cache en secours ; changer `VERSION` déclenche le bandeau « Nouvelle version » |
-| `css/style.css` | Styles : design system de prono-party (`docs/design-system.md`) et grilles du touché-coulé |
+| `css/style.css` | Styles : design system « classique-moderne » clair, neumorphisme (`docs/design-system.md`), et plateau du touché-coulé |
 | `tests/` | Tests `node --test` ; `tests/faux-reseau.js` simule Trystero en mémoire |
 
 ### Routes

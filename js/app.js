@@ -666,11 +666,13 @@ function vueAccueil() {
     <h2>Les jeux</h2>
     <ul class="jeux" role="list">
       <li class="carte jeu">
+        <img class="jeu-icone" src="icons/jeu-bataille.svg" alt="" width="72" height="72">
         <h3>Touché-coulé</h3>
         <p class="doux">2 joueurs · bataille navale sur grille 10 × 10. Placez votre flotte en secret, puis coulez celle de l'adversaire.</p>
         <div class="actions"><a class="btn btn-principal" href="#/nouvelle/bataille">Organiser une partie</a></div>
       </li>
       <li class="carte jeu jeu-bientot">
+        <img class="jeu-icone" src="icons/jeu-bientot.svg" alt="" width="72" height="72">
         <h3>D'autres classiques arrivent</h3>
         <p>Jeux de plateau, de cartes et de dés, toujours entre amis.</p>
       </li>

@@ -1,70 +1,76 @@
-# Design system de Board Meeting (repris de Prono Party)
+# Design system de Board Meeting : « classique-moderne »
 
-Inspiration : les applis de paris sportifs (Winamax, Betclic, Unibet, DraftKings…), dont on reprend les codes qui marchent sur téléphone, sans leur côté « argent » :
+Inspiration : *51 Worldwide Games* (Clubhouse Games, Nintendo), qui mêle l'univers des jeux de société traditionnels (tapis de feutre, bois, plateaux, pions) à une interface moderne, claire et arrondie. On y ajoute une touche de **neumorphisme** : les surfaces sont sculptées dans la même matière que le fond, en relief doux ou en creux.
 
-- **fond sombre** profond, pensé pour une soirée devant la télé ;
-- **une couleur d'action unique et vive** (citron électrique), réservée au bouton principal et à la sélection ;
-- **badge « en direct »** rose qui pulse quand le vote est ouvert ;
-- **tuiles de candidats** façon boutons de cote, en grille, avec un « + » ;
-- **coupon** : le top en cours se compose comme un coupon de pari, et le bouton d'envoi reste collé en bas de l'écran ;
-- **podium** or, argent, bronze pour les rangs et le classement.
+Principes :
 
-Tout est dans `css/style.css`, sans police web (la CSP l'interdit) : on s'appuie sur les polices du système, en graisses fortes. Thème **sombre uniquement** (`color-scheme: dark`).
+- **une table de jeu claire et chaleureuse** : fond papier crème, thème clair uniquement (`color-scheme: light`) ;
+- **le neumorphisme pour la matière, pas pour l'information** : reliefs et creux donnent la forme des cartes, boutons et champs ; tout ce qui doit se lire (texte, contour d'un champ, état d'une case) garde un vrai contraste (voir Accessibilité) ;
+- **des objets de jeu en couleurs franches** sur ce fond neutre : feutre vert et bois pour l'accroche, plateau bleu nuit pour la bataille navale, pions orange et rouges, or pour la sélection ;
+- **une seule couleur d'action** : le vermillon, réservé au bouton principal (un par écran) ;
+- **tout est arrondi**, comme des jetons : polices arrondies du système, pilules, coins larges.
+
+Tout est dans `css/style.css`, sans police web (la CSP l'interdit) : `ui-rounded` (SF Pro Rounded sur les appareils Apple), sinon Nunito, Quicksand ou Arial Rounded s'ils sont installés, sinon la police du système.
 
 ## Jetons
 
 | Jeton | Valeur | Usage |
 | --- | --- | --- |
-| `--fond` | `#0c0a1a` | Fond de page (avec halos violet et rose) |
-| `--surface`, `--surface-2`, `--surface-3` | `#16132c`, `#211c40`, `#2c2654` | Cartes, boutons secondaires, tuiles |
-| `--bord`, `--bord-doux` | `#332c5e`, `#262046` | Bordures décoratives (cartes, pastilles) |
-| `--bord-champ` | `#726aab` | Contour des champs, des tuiles de candidats et des boutons du top (3:1 minimum) |
-| `--texte`, `--doux`, `--tres-doux` | `#f5f3ff`, `#a8a2cc`, `#948ebc` | Texte principal, secondaire, discret |
-| `--accent` / `--sur-accent` | `#c6ff3d` / `#10140a` | Action principale, sélection, surtitres |
-| `--rose` | `#ff3d7f` | Direct (vote ouvert) |
-| `--violet` | `#8b5cff` | Dégradés, avatars |
-| `--or`, `--argent`, `--bronze` | `#ffc940`, `#cfd6e6`, `#e39a5f` | Rangs 1, 2, 3 ; vote clos (or) |
-| `--succes`, `--danger` | `#3ddc84`, `#ff5468` | Relié, reçu ; erreurs, action irréversible (fond du bouton danger assombri en `#d93848`, badge « Vote ouvert » en `#d81b5a`, pour le texte blanc) |
-| `--rayon-s`, `--rayon`, `--rayon-l`, `--pilule` | 10, 16, 22 px, 999 px | Champs ; tuiles ; cartes ; boutons et badges |
+| `--fond`, `--fond-clair` | `#e9e3d8`, `#f1ece3` | Fond de page et surfaces en relief (dégradé de lumière vers le haut à gauche) |
+| `--creux` | `#e1dace` | Champs, plaques enfoncées, pastilles, option cochée |
+| `--bord`, `--bord-champ` | `#d3cab9`, `#7d7162` | Filets décoratifs ; contour des champs et commandes (3,4:1 sur `--creux`) |
+| `--relief`, `--relief-s` | ombres doubles | Relief : ombre chaude en bas à droite, lumière blanche en haut à gauche (cartes ; boutons) |
+| `--enfonce`, `--enfonce-s` | ombres internes | Creux : champs, bouton pressé, navire choisi, option cochée |
+| `--texte`, `--doux`, `--tres-doux` | `#2a2520`, `#5c5348`, `#625849` | Texte principal (11,9:1), secondaire et discret (5:1 au moins sur `--creux`) |
+| `--accent` / `--sur-accent` | `#c23b22` / `#fff` | Vermillon : bouton principal (5,3:1), numéros des étapes |
+| `--accent-fort` | `#a8301b` | Vermillon en texte : surtitres, « À vous de tirer », code de partie (5,3:1) |
+| `--bleu` | `#1d5fa8` | Liens, anneau de focus |
+| `--feutre`, `--bois`, `--bois-clair` | `#1f5e3c`, `#9a6634`, `#c58b52` | Tapis de l'accroche, son cadre, billet du code de partie |
+| `--or`, `--or-texte` | `#e8b23a`, `#8a5a00` | Navire choisi, dernier tir, tir en cours ; or lisible sur le fond |
+| `--succes`, `--danger` | `#256b45`, `#a8261c` | Relié, vérifié ; erreurs |
+| `--rayon-s`, `--rayon`, `--rayon-l`, `--pilule` | 12, 18, 26 px, 999 px | Champs ; plaques, plateau ; cartes ; boutons et pastilles |
 
-Contrastes (WCAG 2.2 AA) : tout texte atteint 4,5:1 sur la surface où il est posé, y compris `--tres-doux` sur `--surface-3` ; tout contour qui permet de repérer un champ ou un bouton atteint 3:1. Voir `docs/accessibilite.md`.
-
-Règles : le citron n'apparaît qu'une fois par écran en grand (le bouton principal) ; le texte posé sur le citron, l'or, l'argent ou le bronze est toujours foncé.
+Plateau du touché-coulé (`.mer`) : `--plateau` `#0f2d50`, `--mer` `#1a4673`, `--mer-bord` `#3f6fa3` ; case jouable contour `#8fb4e6` (4,5:1 sur la case).
 
 ## Composants
 
 | Classe | Rôle |
 | --- | --- |
-| `.surtitre` | Petite ligne en capitales, citron, au-dessus d'un titre (« Organisateur · partie K7PX4M ») |
-| `.entete`, `.statuts` | En-tête d'écran : surtitre, titre, rangée de badges et pastilles |
-| `.badge` (+ `-live`, `-or`, `-accent`) | Phase de la partie : avant le vote, vote ouvert (pulse), vote clos, résultats |
-| `.pastille` (+ `-ok`, `-ko`) | État de la liaison pair-à-pair, avec un point de couleur |
-| `.btn`, `.btn-principal`, `.btn-danger`, `.btn-grand` | Boutons en pilule ; un seul principal par écran |
-| `.actions.collant` | Rangée d'action collée en bas de l'écran (envoyer, publier, enregistrer) |
-| `.carte`, `details.carte` | Bloc en relief ; version repliable avec chevron |
-| `.billet` | Carte du code de partie, découpée comme un ticket |
-| `.top` | Coupon : places numérotées (1 or, 2 argent, 3 bronze, puis citron), places libres en pointillés |
-| `.choix`, `.choix-btn` | Grille de tuiles de candidats à ajouter |
-| `.avatar`, `.avatars`, `.joueurs` | Initiale en pastille dégradée ; liste des joueurs (coche verte : a voté) |
-| `.podium`, `.vainqueur`, `.rang`, `tr.rang-1…3`, `tr.moi` | Résultats : trophée, médailles, ma ligne surlignée |
-| `.classement-reel` | Liste numérotée du vrai classement |
-| `.accroche`, `.etapes` | Accueil : bandeau d'accroche, étapes numérotées (aussi dans les règles) |
-| `.annonce` | Message fort de transition (« Le vote est clos ») |
-
-## Accessibilité
-
-- Contrastes AA : texte clair sur fond sombre, texte foncé sur citron et métaux.
-- Focus visible partout (contour citron), sauf sur `<main>` qui reçoit le focus à chaque changement d'écran.
-- Cibles tactiles d'au moins 40 px ; animations coupées avec `prefers-reduced-motion`.
+| `.surtitre` | Petite ligne en capitales, vermillon, au-dessus d'un titre, comme l'étiquette d'une boîte de jeu |
+| `.entete`, `.statuts` | En-tête d'écran : surtitre, titre, pastilles |
+| `.pastille` (+ `-ok`, `-ko`) | État de la liaison, pastille enfoncée avec un point de couleur |
+| `.btn` | Touche en relief qui s'enfonce quand on appuie |
+| `.btn-principal`, `.btn-danger`, `.btn-grand` | Vermillon (un seul par écran) ; rouge pour l'irréversible ; plus haut |
+| `.actions.collant` | Rangée d'action collée en bas de l'écran |
+| `.carte`, `details.carte` | Plaque en relief ; version repliable avec un chevron dans un bouton rond |
+| `.billet`, `.code-partie`, `.qr` | Code de partie : ticket crème bordé de pointillés bois ; QR dans un puits |
+| `label.option` | Variante à cocher : plaque en relief, enfoncée et bordée de vermillon une fois cochée |
+| `.statut-envoi` | Plaque enfoncée : l'adversaire place sa flotte (point or qui pulse) ou est prêt (✓) |
+| `.podium`, `.vainqueur`, `.trophee` | Fin de manche : halo doré, trophée dans un médaillon en relief |
+| `.accroche` | Accueil : tapis de feutre vert cerclé de bois |
+| `.jeux`, `.jeu`, `.jeu-icone`, `.jeu-bientot` | Accueil : chaque jeu est une boîte avec son illustration (`icons/jeu-*.svg`, 72 × 72) ; à venir : plaque enfoncée |
+| `.etapes` | Étapes numérotées : chaque numéro est un pion vermillon |
 
 ## Touché-coulé
 
 | Classe | Rôle |
 | --- | --- |
-| `.jeux`, `.jeu`, `.jeu-bientot` | Accueil : cartes des jeux de la collection |
-| `.mer` | Conteneur des grilles (jetons `--mer`, `--mer-bord`) |
-| `.grille`, `.case` | Tableau 10 × 10 ; cases : `navire`, `choisi`, `eau` (•), `touche` (✕ bronze), `coule` (✕ rouge), `attente` (tir en cours), `revele` (navire adverse non trouvé), `dernier` (contour or) ; jouable : `aria-disabled="false"`, contour clair |
-| `.navires` | Navires à placer (boutons à bascule) ou état des flottes (barré : coulé) |
+| `.mer`, `.grilles` | Conteneur des plateaux ; au-delà de 62rem (`main.large`), deux plateaux côte à côte |
+| `.grille` | Plateau bleu nuit en relief, 10 × 10, en-têtes A–J et 1–10 en clair |
+| `.case` | Case creusée ; `navire` (pièce acier en relief), `choisi` (or), `eau` (•), `touche` (pion orange ✕), `coule` (pion rouge ✕), `attente` (or qui pulse), `revele` (anneau clair), `dernier` (contour or) ; jouable : `aria-disabled="false"`, contour clair, or au survol |
+| `.navires` | Navires à placer (touches à bascule, enfoncées quand choisies) ou état des flottes (barré : coulé) |
 | `.outils` | Sens, hasard, effacer |
-| `.tour`, `.tour-moi`, `.dernier-tir`, `.score` | À qui de tirer, dernier tir, score des manches |
-| `main.large` | Au-delà de 62rem, les deux grilles côte à côte |
+| `.tour`, `.tour-moi`, `.dernier-tir` | À qui de tirer (vermillon si c'est à moi), dernier tir |
+| `.score` | Tableau d'affichage enfoncé |
+| `.legende` | Légende des cases |
+
+## Ajouter un jeu
+
+Un nouveau jeu apporte son plateau comme un objet coloré posé sur la table claire (comme `.mer` pour la bataille navale), son illustration `icons/jeu-<nom>.svg` (tuile arrondie 72 × 72, couleurs du plateau) et réutilise tout le reste : cartes, boutons, pastilles, étapes.
+
+## Accessibilité
+
+- Le neumorphisme seul ne suffit jamais à repérer une commande : champs, options et navires à placer gardent un contour `--bord-champ` à 3:1 ; les boutons sont repérés par leur texte en gras ; l'état « choisi » ou « coché » ajoute une couleur (vermillon) en plus du creux.
+- Contrastes AA : tout texte atteint 4,5:1 sur la surface où il est posé (`--doux` et `--tres-doux` y compris sur `--creux`) ; texte foncé sur l'or, l'orange et le rouge des pions ; texte crème sur le feutre.
+- Focus visible partout (anneau bleu ; sur le plateau, contour blanc et halo bleu), sauf sur `<main>` qui reçoit le focus à chaque changement d'écran.
+- Cibles tactiles d'au moins 44 px (24 px pour les cases du plateau) ; animations coupées avec `prefers-reduced-motion`.
