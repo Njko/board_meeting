@@ -55,6 +55,9 @@
 
 /* --- Base --------------------------------------------------------------------------------------- */
 * { box-sizing: border-box; }
+/* Pas de zoom au double-tap sur ce qui se touche vite (boutons des manivelles, cases, Feu) :
+   le zoom à deux doigts reste possible (WCAG 1.4.4). */
+a, button, label, summary, .poste { touch-action: manipulation; }
 html {
   background: var(--fond);
   /* Hauteurs de la barre du haut et des bandeaux collés (js/app.js, ajusterCollants) : un élément qui
