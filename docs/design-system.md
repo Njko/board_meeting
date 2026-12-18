@@ -60,7 +60,8 @@ Plateau du touché-coulé (`.mer`) : `--plateau` `#0f2d50`, `--mer` `#1a4673`, `
 | `.case` | Case creusée ; `navire` (pièce acier en relief), `choisi` (or), `eau` (•), `touche` (pion orange ✕), `coule` (pion rouge ✕), `attente` (or qui pulse), `revele` (anneau clair), `dernier` (contour or) ; jouable : `aria-disabled="false"`, contour clair, or au survol |
 | `.navires` | Navires à placer (touches à bascule, enfoncées quand choisies) ou état des flottes (barré : coulé) |
 | `.outils` | Sens, hasard, effacer |
-| `.tour`, `.tour-moi`, `.dernier-tir` | À qui de tirer (vermillon si c'est à moi), dernier tir |
+| `.dernier-tir` | Dernier tir, sur une hauteur fixe de deux lignes (le plateau ne bouge jamais d'un tour à l'autre) |
+| `.voyant`, `.a-moi` | C'est à vous : voyant vert allumé au-dessus du bouton Feu et plateau « Mes tirs » cerclé d'or (ombres seulement, aucun décalage) ; carillon et vibration au changement de tour. Pas de libellé « À vous de tirer » à l'écran (lu seulement aux lecteurs d'écran) |
 | `.score` | Tableau d'affichage enfoncé |
 | `.bouton-son` | Barre du haut, à gauche de « Règles » : haut-parleur rond en relief ; enfoncé et barré de vermillon quand le son est coupé |
 | `.poste` | Poste de tir : affût en bois sous la grille « Mes tirs » |

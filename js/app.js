@@ -4,7 +4,7 @@ import { nouveauCode, lireCode, nettoyerPrenom, nouveauJeton } from "./partie.js
 import { FLOTTE, NAVIRES, TAILLE, LETTRES, nomCase, casesNavire, obstacle, lireFlotte, flotteAleatoire, engagement, nouveauSel, verifierFlotte, libelle, lireRegles } from "./bataille.js";
 import { nouvellePartie, accueillir, engager, aQui, tirer, repondre, repondreAvecFlotte, devoiler, revanche, etatPublic, lireEtat, messagesInvite, adversaire, tirsDe, phaseDe } from "./table.js";
 import { PAS, ZONE_MORTE, ecartAngle, angleDepuisCentre, tourner, borner, colonne, ligne, caseDe } from "./manivelle.js";
-import { sonCoupe, couperSon, reveillerSon, cliquet, boum } from "./son.js";
+import { sonCoupe, couperSon, reveillerSon, cliquet, boum, aVous } from "./son.js";
 import { liaisonHote, liaisonInvite, rejoindreTrystero } from "./liaison.js";
 
 const app = document.getElementById("app");
@@ -351,12 +351,15 @@ function vueTable({ role, code, etat, relie, l }) {
       </div>
       ${role === "hote" ? `<div class="actions"><button type="button" class="btn btn-principal btn-grand" data-action="revanche">Revanche</button></div>` : `<p class="doux centre">${esc(nomAdv)} peut lancer une revanche.</p>`}`;
   } else {
+    // Titre et bandeau de hauteur fixe : rien ne bouge d'un tour à l'autre. C'est le poste de tir qui
+    // dit à qui c'est (voyant allumé, bouton Feu armé, plateau cerclé d'or), plus un signal sonore ;
+    // le texte du tour n'est lu qu'aux lecteurs d'écran.
     const aMoi = tour === role && !tirLocal;
-    titre = aMoi ? "À vous de tirer !" : "Bataille";
+    titre = "Bataille";
     const qui = aMoi ? "À vous de tirer : pointez le canon avec les manivelles, puis feu !" : tirLocal || (attente && attente.par === role) ? "Tir envoyé…" : attente ? `${esc(nomAdv)} a tiré, réponse en cours…` : `${esc(nomAdv)} vise…`;
     bandeau = `
-      <p class="tour ${aMoi ? "tour-moi" : ""}" data-annonce="tour">${qui}</p>
-      <p class="dernier-tir" data-annonce="dernier-tir">${texteDernier}</p>`;
+      <p class="sr-only" data-annonce="tour">${qui}</p>
+      <p class="dernier-tir" data-annonce="dernier-tir">${texteDernier || `Premier tir : ${tour === role ? "vous" : esc(nomAdv)}.`}</p>`;
   }
 
   const coulesAdv = new Set(mesTirs.filter((t) => t.resultat === "coule").map((t) => t.navire));
@@ -365,7 +368,7 @@ function vueTable({ role, code, etat, relie, l }) {
   return `${entete(titre)}
     ${bandeau}
     <div class="grilles mer">
-      <section>
+      <section class="${peutTirer ? "a-moi" : ""}">
         ${grilleTirs(mesTirs, etat.phase === "combat", `Mes tirs sur ${nomAdv}`, tirLocal, flotteAdv, dernier?.par === role ? dernier.case : null)}
         ${etat.phase === "combat" ? posteTir(camp, peutTirer) : ""}
         ${listeNavires(coulesAdv, `Navires de ${nomAdv}`)}
@@ -513,6 +516,7 @@ function posteTir(camp, peutTirer) {
     <div class="poste" data-peut="${peutTirer ? 1 : 0}" data-visee="${camp.visee ?? VISEE_DEPART}" role="group" aria-label="Poste de tir">
       ${blocManivelle("col")}
       <div class="feu-bloc">
+        <span class="voyant" aria-hidden="true"></span>
         <span class="feu-socle"><button type="button" class="feu" id="feu" data-action="feu"><span class="feu-texte">Feu</span></button></span>
         <p class="feu-cible" aria-hidden="true"></p>
       </div>
@@ -1080,6 +1084,18 @@ function titrePage(route) {
 
 let derniereRoute = null;
 
+// Quand le tour passe à ce joueur : petit carillon et vibration (en plus du voyant du poste de tir).
+let etaitMonTour = null;
+function signalerTour(memeEcran) {
+  const poste = app.querySelector(".poste");
+  const monTour = poste ? poste.dataset.peut === "1" : null;
+  if (memeEcran && monTour && etaitMonTour === false) {
+    aVous();
+    vibrer([60, 60, 60]);
+  }
+  etaitMonTour = monTour;
+}
+
 function rendre() {
   if (rotation) {
     rendreDiffere = true;
@@ -1119,6 +1135,7 @@ function rendre() {
   if (!meme) app.focus({ preventScroll: true });
   else if (focus) memeEcran ? restaurerFocus(focus) : app.focus({ preventScroll: true });
   annoncerChangements(memeEcran);
+  signalerTour(memeEcran);
   derniereRoute = location.hash;
 }
 

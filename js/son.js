@@ -1,5 +1,5 @@
 // Bruitages synthétisés avec Web Audio (aucun fichier son, rien à télécharger) : cliquet des
-// manivelles et « boum » du canon. Le son se coupe avec le bouton de la barre du haut ; le choix
+// manivelles, « boum » du canon et carillon quand c'est à vous. Le son se coupe avec le bouton de la barre du haut ; le choix
 // est gardé dans localStorage (« board:son » : "coupe" ou absent).
 
 const CLE = "board:son";
@@ -95,4 +95,19 @@ export function boum() {
   osc.connect(enveloppe(ctx, t, 0.9, 0.7));
   osc.start(t);
   osc.stop(t + 0.75);
+}
+
+// À vous : deux notes de cloche de bord, quand le tour revient à ce joueur.
+export function aVous() {
+  const ctx = reveillerSon();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  for (const [decalage, frequence] of [[0, 988], [0.16, 1319]]) {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = frequence;
+    osc.connect(enveloppe(ctx, t + decalage, 0.25, 0.6));
+    osc.start(t + decalage);
+    osc.stop(t + decalage + 0.65);
+  }
 }
