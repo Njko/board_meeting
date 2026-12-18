@@ -59,11 +59,26 @@ function assurerLiaison(role, code, demarrer) {
   return courante;
 }
 
+// Pastille de liaison : rendue dans l'en-tête de l'écran, puis déplacée par rendre() dans la barre
+// du haut (#statut-barre), pour rester visible en permanence. nomAdv vide : l'adversaire n'est pas
+// encore venu ; sinon, une liaison perdue s'affiche « déconnecté·e ».
 function pastilleLiaison(l, relie, nomAdv) {
-  if (l.erreur) return `<span class="pastille pastille-ko" data-annonce="liaison">Liaison impossible</span>`;
-  if (relie) return `<span class="pastille pastille-ok" data-annonce="liaison">${esc(nomAdv)} est connecté·e</span>`;
+  const pastille = (classe, texte, titre = texte) => `<span class="pastille ${classe}" data-annonce="liaison" title="${titre}"><span class="pastille-texte">${texte}</span></span>`;
+  if (l.erreur) return pastille("pastille-ko", "Liaison impossible");
+  if (relie) return pastille("pastille-ok", `${esc(nomAdv)} en ligne`);
   const lent = Date.now() - l.debut > LIAISON_LENTE_MS;
-  return `<span class="pastille" data-annonce="liaison">${lent ? "Liaison lente… vérifiez le réseau" : "Recherche de l'adversaire…"}</span>`;
+  if (nomAdv) return pastille("pastille-coupe", `${esc(nomAdv)} hors ligne`, `${esc(nomAdv)} hors ligne : ${lent ? "vérifiez le réseau" : "reconnexion…"}`);
+  return pastille("", lent ? "Liaison lente" : "Recherche…", lent ? "Liaison lente : vérifiez le réseau" : "Recherche de l'adversaire…");
+}
+
+// Déplace la pastille de liaison de l'écran vers la barre du haut.
+const statutBarre = document.getElementById("statut-barre");
+function placerStatut() {
+  const pastille = app.querySelector(".statuts .pastille");
+  statutBarre.replaceChildren(...(pastille ? [pastille] : []));
+  statutBarre.hidden = !pastille;
+  document.querySelector(".barre").classList.toggle("avec-statut", Boolean(pastille));
+  app.querySelectorAll(".statuts").forEach((s) => !s.children.length && !s.textContent.trim() && s.remove());
 }
 
 // --- Mon camp : flotte secrète, brouillon de placement (organisateur comme invité) ---------------
@@ -1047,7 +1062,7 @@ function restaurerSaisies(saisies) {
 
 let textesAnnonces = new Map();
 function annoncerChangements(memeEcran) {
-  const textes = new Map([...app.querySelectorAll("[data-annonce]")].map((e) => [e.dataset.annonce, (e.dataset.annonceTexte ?? e.textContent).replace(/[✓✕]/g, "").replace(/\s+/g, " ").trim()]));
+  const textes = new Map([...app.querySelectorAll("[data-annonce]"), ...statutBarre.querySelectorAll("[data-annonce]")].map((e) => [e.dataset.annonce, (e.dataset.annonceTexte ?? e.textContent).replace(/[✓✕]/g, "").replace(/\s+/g, " ").trim()]));
   if (memeEcran) {
     for (const [cle, texte] of textes) if (texte && textesAnnonces.get(cle) !== texte) annoncer(/[.!?…]$/.test(texte) ? texte : `${texte}.`);
   }
@@ -1135,6 +1150,7 @@ function rendre() {
   const focus = memoriserFocus();
   const saisies = memoriserSaisies();
   app.innerHTML = html;
+  placerStatut();
   // Grilles et table de jeu : écran large sur ordinateur, pour voir les deux grilles côte à côte.
   app.classList.toggle("large", Boolean(app.querySelector(".grilles")));
   const memeEcran = meme && app.querySelector("h1")?.textContent === titre;

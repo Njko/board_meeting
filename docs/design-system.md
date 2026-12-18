@@ -38,7 +38,7 @@ Plateau du touché-coulé (`.mer`) : `--plateau` `#0f2d50`, `--mer` `#1a4673`, `
 | --- | --- |
 | `.surtitre` | Petite ligne en capitales, vermillon, au-dessus d'un titre, comme l'étiquette d'une boîte de jeu |
 | `.entete`, `.statuts` | En-tête d'écran : surtitre, titre, pastilles |
-| `.pastille` (+ `-ok`, `-ko`) | État de la liaison, pastille enfoncée avec un point de couleur |
+| `.pastille` (+ `-ok`, `-ko`, `-coupe`) | État de la liaison, pastille enfoncée avec un point de couleur ; placée dans la barre du haut (`.statut-barre`) pour rester visible ; `-coupe` : adversaire déconnecté, point rouge qui pulse. Sous 40rem, le nom du site s'efface derrière le logo |
 | `.btn` | Touche en relief qui s'enfonce quand on appuie |
 | `.btn-principal`, `.btn-danger`, `.btn-grand` | Vermillon (un seul par écran) ; rouge pour l'irréversible ; plus haut |
 | `.actions.collant` | Rangée d'action collée en bas de l'écran |
